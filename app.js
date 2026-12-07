@@ -1,5 +1,5 @@
 const express = require("express");
-const mysql = require("mysql2")
+const mysql = require("mysql2");
 
 const app = express();
 
@@ -8,7 +8,7 @@ const pool = mysql.createPool({
   user: "csce41333user",
   password: "csce41333pass",
   database: "assign1",
-  connectionLimit: 5,
+  connectionLimit: 5
 });
 
 //*** Middleware */
@@ -23,7 +23,31 @@ app.get("/users", function (req, res) {
   });
 });
 
+app.post("/users", function (req, res) {
+  const { username, lastname, firstname, password, email, urole } = req.body;
 
-app.listen(3000, function () {
-  console.log("Listening on port 3000..");
+  const sql = `
+    INSERT INTO users (username, lastname, firstname, password, email, urole)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `;
+
+  pool.execute(
+    sql,
+    [username, lastname, firstname, password, email, urole],
+    function (err, result) {
+      if (err) {
+        console.log(err);
+        return res.status(500).json({ error: err.message });
+      }
+
+      res.status(201).json({
+        message: "User added successfully",
+        userID: result.insertId
+      });
+    }
+  );
 });
+
+app.listen(3000, function(){
+  console.log("Listening on port 3000...");
+})
